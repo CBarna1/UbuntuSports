@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFacebook, faInstagram, faXTwitter } from '@fortawesome/free-brands-svg-icons';
 import { faBars, faSearch } from '@fortawesome/free-solid-svg-icons';
@@ -8,18 +8,23 @@ import Sidebar from './Sidebar';
 const Navbar: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const navigate = useNavigate();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Search for:', searchQuery);
+    if (searchQuery.trim()) {
+      navigate(`/search?q=${encodeURIComponent(searchQuery)}`);
+      setSearchQuery('');
+    }
   };
 
   return (
     <>
       <nav className="w-screen fixed top-0 left-0 z-50 bg-[#222] shadow-lg text-white px-4 md:px-8 py-4 flex items-center justify-between gap-4">
         <div className="flex-shrink-0">
-          <Link to="/" className="text-[#ffb300] font-bold text-xl md:text-2xl hover:text-white transition-colors">
-            UbuntuSports
+          <Link to="/" className="hover:opacity-80 transition-opacity flex items-center gap-2">
+            <img src="/favicon.svg" alt="UbuntuSports Logo" className="w-10 h-10" />
+            <span className="text-[#ffb300] font-bold text-lg md:text-xl hidden sm:inline">UbuntuSports</span>
           </Link>
         </div>
 

@@ -1,6 +1,37 @@
-import React from 'react';
+import React, { useState } from 'react';
+import SEO from '../components/SEO';
 
 const Home: React.FC = () => {
+  const [email, setEmail] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setMessage(null);
+
+    try {
+      const response = await fetch('http://localhost:3001/api/newsletter/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setMessage({ type: 'success', text: data.message });
+        setEmail('');
+      } else {
+        setMessage({ type: 'error', text: data.error });
+      }
+    } catch (error) {
+      setMessage({ type: 'error', text: 'Failed to subscribe. Please try again.' });
+    } finally {
+      setLoading(false);
+    }
+  };
   const featuredStories = [
     {
       title: 'Mamelodi Sundowns stretch unbeaten run in continental qualifier',
@@ -26,8 +57,16 @@ const Home: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen pb-12">
-      {/* Hero Section */}
+    <>
+      <SEO
+        title="SADC Football Pulse"
+        description="Breaking news, fixtures, live scores and analysis from Southern African football. Follow your favorite teams from Angola, South Africa, Zambia, Zimbabwe and across SADC."
+        keywords="SADC football, African football, Southern Africa sports, soccer news, live scores"
+        url="/"
+        type="website"
+      />
+      <div className="min-h-screen pb-12">
+        {/* Hero Section */}
       <section className="bg-gradient-to-r from-[#222] to-gray-900 text-white px-4 md:px-8 py-16 md:py-24">
         <div className="max-w-6xl mx-auto">
           <div className="mb-8">
@@ -98,24 +137,36 @@ const Home: React.FC = () => {
 
         {/* Newsletter Signup */}
         <div className="mt-12 bg-gradient-to-r from-[#ffb300] to-yellow-500 rounded-lg shadow-lg p-8 md:p-12">
-          <h2 className="text-3xl font-bold text-[#222] mb-2">Get Daily SADC Updates</h2>
-          <p className="text-[#222] mb-6">Receive a concise football briefing every morning before kickoff.</p>
-          <form className="flex flex-col sm:flex-row gap-4">
+          <h2 className="text-3xl font-bold text-[#222] mb-2">Get Bi-Weekly SADC Updates</h2>
+          <p className="text-[#222] mb-6">Subscribe to our newsletter and receive comprehensive football coverage every two weeks, delivered straight to your inbox.</p>
+          
+          {message && (
+            <div className={`mb-4 p-4 rounded-lg ${message.type === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+              {message.text}
+            </div>
+          )}
+          
+          <form className="flex flex-col sm:flex-row gap-4" onSubmit={handleNewsletterSubmit}>
             <input
               type="email"
               placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               className="flex-1 px-4 py-3 rounded-lg text-[#222] placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#222]"
+              required
             />
             <button
               type="submit"
-              className="bg-[#222] text-[#ffb300] font-bold px-8 py-3 rounded-lg hover:bg-gray-800 transition-colors whitespace-nowrap"
+              disabled={loading}
+              className="bg-[#222] text-[#ffb300] font-bold px-8 py-3 rounded-lg hover:bg-gray-800 disabled:bg-gray-600 transition-colors whitespace-nowrap"
             >
-              Subscribe
+              {loading ? 'Subscribing...' : 'Subscribe'}
             </button>
           </form>
         </div>
       </section>
-    </div>
+      </div>
+    </>
   );
 };
 
